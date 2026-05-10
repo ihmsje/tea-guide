@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Six Transformations · 六大茶类工艺密码</title>
+
+<!-- Shared design system -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+
+<style>
+  /* ---------- Page-specific layout ---------- */
+  :root { --container-max: 1240px; }
+
+  /* Tighten the gap between the page header and the diagram —
+     the shared default leaves room for a stats bar / intro block
+     that this page doesn't have. */
+  header { padding-bottom: 16px; margin-bottom: 24px; }
+
+  /* ---------- Diagram wrapper ---------- */
+  .diagram-wrap {
+    background: rgba(255, 252, 244, 0.55);
+    border: 1px solid rgba(31, 42, 32, 0.12);
+    border-radius: 2px;
+    padding: 28px 24px 22px;
+    margin-bottom: 24px;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  /* ---------- Lane-based diagram grid ----------
+     Each row is a tea family. Columns map to processing stages.
+     Tall blocks span multiple rows where steps are shared. */
+  .lane-grid {
+    display: grid;
+    grid-template-columns:
+      [fresh]     90px
+      [wither]    minmax(110px, 1.05fr)
+      [preFix]    minmax(210px, 1.95fr)
+      [fix]       minmax(110px, 1fr)
+      [roll]      minmax(110px, 1fr)
+      [transform] minmax(210px, 2fr)
+      [dry]       80px
+      [arrow]     46px
+      [tea]       minmax(160px, 1.3fr);
+    grid-template-rows: repeat(6, 92px);
+    gap: 6px 0;
+    min-width: 1180px;
+    position: relative;
+  }
+
+  /* Connector cell in the gap between drying and the tea name */
+  .lane-arrow-cell {
+    position: relative;
+    transition: opacity 0.3s;
+  }
+
+  .lane-arrow-cell::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 12px;
+    top: 50%;
+    height: 0;
+    border-top: 1.5px dotted rgba(85, 107, 63, 0.32);
+  }
+
+  .lane-arrow-cell::after {
+    content: '';
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 7px solid var(--family-color, var(--moss));
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+  }
+
+  .lane-arrow-cell.dimmed { opacity: 0.28; }
+
+  /* Tall spanning columns (Fresh leaf · Drying) */
+  .lane-tall {
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 6px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: filter 0.3s, box-shadow 0.3s;
+    color: white;
+  }
+
+  .lane-tall:hover { filter: brightness(1.08); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+
+  .lane-tall.selected { box-shadow: 0 0 0 2px var(--moss-dark), 0 4px 14px rgba(0,0,0,0.15); }
+
+  .lane-tall.fresh {
+    background:
+      linear-gradient(180deg, rgba(63, 81, 48, 0.92), rgba(85, 107, 63, 1) 50%, rgba(63, 81, 48, 0.92)),
+      repeating-linear-gradient(48deg, transparent 0 3px, rgba(0,0,0,0.05) 3px 5px);
+  }
+
+  .lane-tall.dry {
+    background:
+      linear-gradient(180deg, rgba(184, 128, 58, 0.95), rgba(168, 60, 50, 1) 50%, rgba(196, 99, 58, 0.95)),
+      repeating-linear-gradient(48deg, transparent 0 3px, rgba(0,0,0,0.06) 3px 5px);
+  }
+
+  .lane-tall .label-en {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  }
+
+  .lane-tall .label-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: 0.15em;
+    margin-top: 8px;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  }
+
+  /* Per-row stage cells */
+  .lane-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    padding: 4px 4px;
+    position: relative;
+    transition: opacity 0.3s;
+  }
+
+  .lane-cell.is-left-aligned {
+    justify-content: flex-start;
+    padding-left: 12px;
+  }
+
+  /* Continuous dotted line through every cell — step boxes cover it where present */
+  .lane-cell::before {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    top: 50%;
+    height: 0;
+    border-top: 1.5px dotted rgba(85, 107, 63, 0.25);
+    z-index: 0;
+  }
+
+  .lane-cell.dimmed { opacity: 0.28; }
+
+  /* Step boxes inside cells */
+  .lane-step {
+    background: var(--cream);
+    border: 1px solid rgba(31, 42, 32, 0.22);
+    border-radius: 2px;
+    padding: 9px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    z-index: 1;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  /* Tall step boxes that span multiple rows when a step is shared */
+  .lane-step-tall {
+    align-self: stretch;
+    justify-self: stretch;
+    margin: 6px 10px;
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+  }
+
+  .lane-step-tall .cn {
+    font-size: 13px;
+    margin-top: 6px;
+    letter-spacing: 0.1em;
+  }
+
+  .lane-step-tall.dimmed { opacity: 0.28; }
+
+  .lane-step .cn {
+    display: block;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .lane-step:hover,
+  .lane-step.hover-highlighted {
+    border-color: var(--moss-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 8px var(--paper-shadow);
+  }
+
+  .lane-step.selected {
+    border-color: var(--moss-dark);
+    box-shadow: 0 0 0 1.5px var(--moss-dark) inset, 0 3px 8px var(--paper-shadow);
+  }
+
+  /* Stretched step box — used to convey a longer duration (e.g., white-tea wither) */
+  .lane-step.is-long {
+    align-self: stretch;
+    flex: 1 1 auto;
+    margin: 12px 12px;
+    padding: 8px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lane-step .duration {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    opacity: 0.82;
+  }
+
+  .lane-step.is-key .duration { color: rgba(255, 255, 255, 0.9); opacity: 1; }
+
+  /* The defining step for each family — filled with family color */
+  .lane-step.is-key {
+    background: var(--family-color);
+    border-color: var(--family-color-strong);
+    color: white;
+    font-weight: 600;
+    padding: 11px 18px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  }
+
+  .lane-step.is-key .cn { color: rgba(255, 255, 255, 0.92); }
+
+  .lane-step.is-key::before {
+    content: '★';
+    position: absolute;
+    top: -7px; right: -7px;
+    font-size: 9.5px;
+    color: var(--family-color-strong);
+    background: var(--cream);
+    border: 1.5px solid var(--family-color);
+    border-radius: 50%;
+    width: 17px; height: 17px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  /* Tea terminal cell on the right */
+  .lane-tea {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: rgba(255, 252, 244, 0.55);
+    border-left: 4px solid var(--family-color);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .lane-tea:hover,
+  .lane-tea.highlighted {
+    background: rgba(255, 252, 244, 1);
+    box-shadow: 0 4px 14px var(--paper-shadow);
+  }
+
+  .lane-tea.dimmed { opacity: 0.32; }
+
+  .lane-tea-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--family-color);
+    flex-shrink: 0;
+    box-shadow: inset 0 0 0 1.5px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.12);
+  }
+
+  .lane-tea-text { min-width: 0; }
+
+  .lane-tea-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 16px;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+    line-height: 1.15;
+  }
+
+  .lane-tea-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 13.5px;
+    color: var(--slate);
+    letter-spacing: 0.18em;
+    margin-top: 3px;
+  }
+
+  /* Legend strip below the diagram */
+  .lane-legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(31, 42, 32, 0.1);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--slate);
+  }
+
+  .lane-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lane-legend-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px; height: 14px;
+    background: var(--moss);
+    color: white;
+    font-size: 8px;
+    border-radius: 50%;
+  }
+
+  /* ---------- Step detail modal ---------- */
+  .step-panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 42, 32, 0.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+    overflow-y: auto;
+  }
+
+  .step-panel-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.25s ease, visibility 0s linear;
+  }
+
+  .step-panel {
+    background: var(--cream);
+    border: 1px solid rgba(31, 42, 32, 0.18);
+    border-left: 4px solid var(--accent, var(--moss));
+    border-radius: 2px;
+    padding: 32px 36px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    width: 100%;
+    max-width: 760px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    margin: auto;
+    position: relative;
+    transform: translateY(12px) scale(0.985);
+    transition: transform 0.3s ease, border-left-color 0.35s ease;
+  }
+
+  .step-panel-overlay.is-open .step-panel {
+    transform: translateY(0) scale(1);
+  }
+
+  .step-panel-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: none;
+    border: none;
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 30px;
+    line-height: 1;
+    color: var(--slate);
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 50%;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .step-panel-close:hover {
+    background: rgba(85, 107, 63, 0.12);
+    color: var(--ink);
+  }
+
+  .step-panel-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .step-panel-en {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 24px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .step-panel-en em {
+    font-style: italic;
+    color: var(--accent, var(--moss-dark));
+  }
+
+  .step-panel-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+  }
+
+  .step-panel-meta {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--slate);
+    margin-bottom: 14px;
+    letter-spacing: 0.05em;
+  }
+
+  .step-panel-main {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  @media (max-width: 720px) {
+    .step-panel-main { grid-template-columns: 1fr; }
+  }
+
+  .step-panel-images {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .step-panel-images figure { margin: 0; }
+
+  .step-panel-images figure img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+    border-radius: 2px;
+    border: 1px solid rgba(31, 42, 32, 0.12);
+  }
+
+  .step-panel-images figcaption {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 11px;
+    color: var(--slate);
+    letter-spacing: 0.04em;
+    margin-top: 5px;
+    text-align: right;
+    opacity: 0.85;
+  }
+
+  .step-panel-images .placeholder {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background:
+      linear-gradient(135deg, rgba(85, 107, 63, 0.16), rgba(85, 107, 63, 0.06)),
+      repeating-linear-gradient(45deg, transparent 0 8px, rgba(85, 107, 63, 0.05) 8px 14px);
+    border: 1px dashed rgba(85, 107, 63, 0.35);
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--moss-dark);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    text-align: center;
+    padding: 12px;
+  }
+
+  .step-panel-images .placeholder small {
+    font-family: 'Work Sans', sans-serif;
+    font-style: normal;
+    font-size: 10px;
+    opacity: 0.7;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .step-panel-body {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    line-height: 1.7;
+  }
+
+  .step-panel-body .cn {
+    display: block;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 13px;
+    color: var(--slate);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dotted rgba(85, 107, 63, 0.3);
+    line-height: 1.8;
+  }
+
+  .step-panel-used {
+    margin-top: 16px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--slate);
+    font-weight: 500;
+    text-transform: uppercase;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .step-panel-used .label { letter-spacing: 0.2em; }
+
+  .used-tag {
+    display: inline-block;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 2px;
+    background: var(--tag-color, rgba(85, 107, 63, 0.15));
+    color: var(--tag-text, var(--ink));
+    text-transform: none;
+    border: 1px solid var(--tag-border, rgba(85, 107, 63, 0.3));
+  }
+
+  /* ---------- Page-specific entrance animation ---------- */
+  .diagram-wrap {
+    animation: fadeUp 0.7s ease-out backwards;
+    animation-delay: 0.2s;
+  }
+
+  @media (max-width: 700px) {
+    .step-panel { padding: 22px 22px; }
+    .step-panel-en { font-size: 20px; }
+    .step-panel-cn { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="breadcrumb">
+    <a href="index.html">A Field Guide to Tea</a>
+    <span class="sep">/</span>
+    Processing
+  </div>
+
+  <header>
+    <h1>The <em>Six Tea Families</em> · Processing</h1>
+    <div class="title-cn">六 大 茶 类 · 工 艺</div>
+    <p class="subtitle">From one fresh <em>Camellia Sinensis</em> leaf spring six great families of tea. What distinguishes them is not the plant — it is what the hand does to the leaf after it is picked.</p>
+  </header>
+
+  <!-- Interactive diagram -->
+  <div class="diagram-wrap">
+    <div id="diagram-grid" class="lane-grid"></div>
+    <div class="lane-legend">
+      <span class="lane-legend-item"><span class="lane-legend-key">★</span> The defining step for each family <span style="font-style:normal; font-family:'Noto Serif SC', serif; font-size:11px; color:rgba(107,122,110,0.85); letter-spacing:0.1em;">每类茶之关键工序</span></span>
+      <span class="lane-legend-item">Hover a tea family to trace its processing steps. Click a step to learn more about the technique. <span style="font-style:normal; font-family:'Noto Serif SC', serif; font-size:11px; color:rgba(107,122,110,0.85); letter-spacing:0.1em;">悬停茶类以追溯其工艺 · 点击工序以阅读详情</span></span>
+    </div>
+  </div>
+
+  <!-- Step detail modal — appears as an overlay when a diagram step is clicked -->
+  <div class="step-panel-overlay" id="step-panel-overlay" aria-hidden="true">
+    <div class="step-panel" id="step-panel" role="dialog" aria-modal="true" aria-labelledby="sp-en">
+      <button class="step-panel-close" id="sp-close" type="button" aria-label="Close">×</button>
+      <div class="step-panel-header">
+        <div class="step-panel-en" id="sp-en"></div>
+        <div class="step-panel-cn" id="sp-cn"></div>
+      </div>
+      <div class="step-panel-meta" id="sp-meta"></div>
+      <div class="step-panel-main">
+        <div class="step-panel-body" id="sp-body"></div>
+        <div class="step-panel-images" id="sp-images"></div>
+      </div>
+      <div class="step-panel-used" id="sp-used"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="ornament">❦</span>
+    A Field Guide to Tea
+    <span class="ornament">❦</span>
+  </footer>
+
+</div>
+
+<!-- Shared data: STEPS, FAMILIES, FAMILY_LANES, COL_ORDER, etc. -->
+<script src="assets/js/tea-data.js"></script>
+
+<script>
+  // Pull the data into local references so the rest of this file
+  // reads exactly as before — only the source of truth has moved.
+  const { STEPS, FAMILIES, FAMILY_LANES, COL_ORDER,
+          UNIFIED_STEP_IDS, UNIFIED_BLOCKS, STEP_TO_FAMILIES } = window.TeaData;
+
+  // ---------- Render the lane diagram ----------
+
+  function renderDiagram(grid, { unified }) {
+
+    // Tall spanning Fresh-leaf column on the far left
+    const freshTall = document.createElement('div');
+    freshTall.className = 'lane-tall fresh';
+    freshTall.style.gridColumn = 'fresh';
+    freshTall.style.gridRow = '1 / span 6';
+    freshTall.dataset.step = 'fresh';
+    freshTall.innerHTML = `<span class="label-en">Fresh Leaf</span><span class="label-cn">鲜 叶</span>`;
+    freshTall.addEventListener('click', () => selectStep('fresh'));
+    grid.appendChild(freshTall);
+
+    // Tall spanning Drying column on the right
+    const dryTall = document.createElement('div');
+    dryTall.className = 'lane-tall dry';
+    dryTall.style.gridColumn = 'dry';
+    dryTall.style.gridRow = '1 / span 6';
+    dryTall.dataset.step = 'dry';
+    dryTall.innerHTML = `<span class="label-en">Drying</span><span class="label-cn">干 燥</span>`;
+    dryTall.addEventListener('click', () => selectStep('dry'));
+    grid.appendChild(dryTall);
+
+    // One row per family
+    FAMILY_LANES.forEach((lane, rowIdx) => {
+      const fam = FAMILIES.find(f => f.id === lane.id);
+      const gridRow = String(rowIdx + 1);
+
+      COL_ORDER.forEach(col => {
+        // White & black tea wither cells span wither + preFix so their boxes
+        // fit and align consistently. White's stretches to fill (is-long);
+        // black's sits left-aligned at the same starting x as white's.
+        const isWhiteLongWither = lane.id === 'white' && col === 'wither';
+        const isBlackWither = lane.id === 'black' && col === 'wither';
+        const isWideWither = isWhiteLongWither || isBlackWither;
+        if ((lane.id === 'white' || lane.id === 'black') && col === 'preFix') return;
+
+        const cell = document.createElement('div');
+        const isEmpty = lane.cells[col].length === 0;
+        cell.className = 'lane-cell' + (isEmpty ? ' empty' : '');
+        if (isBlackWither) cell.classList.add('is-left-aligned');
+        cell.style.gridColumn = isWideWither ? 'wither / span 2' : col;
+        cell.style.gridRow = gridRow;
+        cell.dataset.family = lane.id;
+        cell.style.setProperty('--family-color', fam.colorHex);
+        cell.style.setProperty('--family-color-strong', fam.colorStrong);
+
+        lane.cells[col].forEach((stepId) => {
+          if (unified && UNIFIED_STEP_IDS.has(stepId)) return; // rendered once as a tall block below
+          const step = STEPS[stepId];
+          const stepEl = document.createElement('div');
+          stepEl.className = 'lane-step';
+          if (stepId === lane.keyStep) stepEl.classList.add('is-key');
+          if (isWhiteLongWither) stepEl.classList.add('is-long');
+          const witherDurations = { white: '36–72 hrs', black: '6–18 hrs' };
+          const witherDuration = (stepId === 'wither') ? witherDurations[lane.id] : null;
+          const enLabel = witherDuration
+            ? `<span>${step.short} <span class="duration">(${witherDuration})</span></span>`
+            : step.short;
+          stepEl.dataset.step = stepId;
+          stepEl.dataset.family = lane.id;
+          stepEl.style.setProperty('--family-color', fam.colorHex);
+          stepEl.style.setProperty('--family-color-strong', fam.colorStrong);
+          stepEl.innerHTML = `${enLabel}<span class="cn">${step.cn}</span>`;
+          stepEl.addEventListener('click', (e) => { e.stopPropagation(); selectStep(stepId); });
+          stepEl.addEventListener('mouseenter', () => highlightStep(stepId));
+          stepEl.addEventListener('mouseleave', () => clearHoverHighlight());
+          cell.appendChild(stepEl);
+        });
+
+        grid.appendChild(cell);
+      });
+
+      // Connector with dotted line + arrow between drying and tea name
+      const arrowCell = document.createElement('div');
+      arrowCell.className = 'lane-arrow-cell';
+      arrowCell.style.gridColumn = 'arrow';
+      arrowCell.style.gridRow = gridRow;
+      arrowCell.dataset.family = lane.id;
+      arrowCell.style.setProperty('--family-color', fam.colorHex);
+      grid.appendChild(arrowCell);
+
+      // Tea terminal cell
+      const teaCell = document.createElement('div');
+      teaCell.className = 'lane-tea';
+      teaCell.style.gridColumn = 'tea';
+      teaCell.style.gridRow = gridRow;
+      teaCell.dataset.family = lane.id;
+      teaCell.style.setProperty('--family-color', fam.colorHex);
+      teaCell.style.setProperty('--family-color-strong', fam.colorStrong);
+      teaCell.innerHTML = `
+        <div class="lane-tea-icon"></div>
+        <div class="lane-tea-text">
+          <div class="lane-tea-name">${fam.en.split(' · ')[0]}</div>
+          <div class="lane-tea-cn">${fam.cn}</div>
+        </div>
+      `;
+      teaCell.addEventListener('mouseenter', () => highlightFamily(lane.id));
+      teaCell.addEventListener('mouseleave', () => clearFamilyHighlight());
+      teaCell.addEventListener('click', () => setActiveFamily(lane.id));
+      grid.appendChild(teaCell);
+    });
+
+    // Unified tall blocks for steps shared across many families
+    if (unified) {
+      UNIFIED_BLOCKS.forEach(b => {
+        const step = STEPS[b.stepId];
+        const block = document.createElement('div');
+        block.className = 'lane-step lane-step-tall';
+        block.dataset.step = b.stepId;
+        block.style.gridColumn = b.col;
+        block.style.gridRow = `${b.rowStart} / span ${b.rowSpan}`;
+        block.innerHTML = `${step.short}<span class="cn">${step.cn}</span>`;
+        block.addEventListener('click', (e) => { e.stopPropagation(); selectStep(b.stepId); });
+        block.addEventListener('mouseenter', () => highlightStep(b.stepId));
+        block.addEventListener('mouseleave', () => clearHoverHighlight());
+        grid.appendChild(block);
+      });
+    }
+  }
+
+  renderDiagram(document.getElementById('diagram-grid'), { unified: true });
+
+  // ---------- Interaction state ----------
+
+  let activeFamily = null;   // family locked by click
+  let activeStep = 'fresh';  // currently selected step (for detail panel)
+
+  function getFamilyAllSteps(famId) {
+    const f = FAMILIES.find(x => x.id === famId);
+    const set = new Set(f.path);
+    if (f.pathAlt) f.pathAlt.forEach(s => set.add(s));
+    return Array.from(set);
+  }
+
+  function applyFamilyHighlight(famId) {
+    document.querySelectorAll('.lane-grid [data-family]').forEach(el => {
+      if (!famId) {
+        el.classList.remove('dimmed', 'highlighted');
+      } else {
+        const isThis = el.dataset.family === famId;
+        el.classList.toggle('highlighted', isThis);
+        el.classList.toggle('dimmed', !isThis);
+      }
+    });
+    // Unified shared-step blocks: highlight if the active family uses the step.
+    document.querySelectorAll('.lane-step-tall').forEach(el => {
+      if (!famId) {
+        el.classList.remove('dimmed', 'highlighted');
+      } else {
+        const inPath = STEP_TO_FAMILIES[el.dataset.step]?.has(famId);
+        el.classList.toggle('highlighted', !!inPath);
+        el.classList.toggle('dimmed', !inPath);
+      }
+    });
+  }
+
+  function highlightFamily(famId) {
+    if (activeFamily) return;
+    applyFamilyHighlight(famId);
+  }
+
+  function clearFamilyHighlight() {
+    applyFamilyHighlight(activeFamily);
+  }
+
+  function setActiveFamily(famId) {
+    activeFamily = (activeFamily === famId) ? null : famId;
+    applyFamilyHighlight(activeFamily);
+  }
+
+  function highlightStep(stepId) {
+    document.querySelectorAll('.lane-step').forEach(el => {
+      el.classList.toggle('hover-highlighted', el.dataset.step === stepId);
+    });
+  }
+
+  function clearHoverHighlight() {
+    document.querySelectorAll('.lane-step').forEach(el => el.classList.remove('hover-highlighted'));
+  }
+
+  function selectStep(stepId) {
+    activeStep = stepId;
+    const step = STEPS[stepId];
+
+    const using = FAMILIES.filter(f => getFamilyAllSteps(f.id).includes(stepId));
+
+    document.getElementById('sp-en').innerHTML = step.en.replace(' · ', ' <em>·</em> ');
+    document.getElementById('sp-cn').textContent = step.cn;
+    document.getElementById('sp-meta').textContent = step.meta;
+    document.getElementById('sp-body').innerHTML = `${step.body}<span class="cn">${step.bodyCn}</span>`;
+
+    // Step images: render up to 2 slots. Each entry in step.images is
+    // { src, credit } — credit is shown as a small caption beneath each
+    // image. Empty slots fall back to a dashed placeholder.
+    const imgContainer = document.getElementById('sp-images');
+    const stepImages = step.images || [];
+    imgContainer.innerHTML = '';
+    for (let i = 0; i < 2; i++) {
+      const entry = stepImages[i];
+      if (entry) {
+        const fig = document.createElement('figure');
+        const img = document.createElement('img');
+        img.src = `images/${entry.src}`;
+        img.alt = `${step.short} — illustration ${i + 1}`;
+        img.loading = 'lazy';
+        fig.appendChild(img);
+        if (entry.credit) {
+          const cap = document.createElement('figcaption');
+          cap.textContent = entry.credit;
+          fig.appendChild(cap);
+        }
+        imgContainer.appendChild(fig);
+      } else {
+        const ph = document.createElement('div');
+        ph.className = 'placeholder';
+        ph.innerHTML = 'Photo placeholder<small>step illustration</small>';
+        imgContainer.appendChild(ph);
+      }
+    }
+
+    document.querySelectorAll('.lane-step, .lane-tall').forEach(el => {
+      el.classList.toggle('selected', el.dataset.step === stepId);
+    });
+
+    const usedContainer = document.getElementById('sp-used');
+    usedContainer.innerHTML = '';
+    const label = document.createElement('span');
+    label.className = 'label';
+    label.textContent = 'Used in:';
+    usedContainer.appendChild(label);
+    using.forEach(fam => {
+      const tag = document.createElement('span');
+      tag.className = 'used-tag';
+      tag.style.setProperty('--tag-color', fam.colorHex + '22');
+      tag.style.setProperty('--tag-border', fam.colorHex + '66');
+      tag.style.setProperty('--tag-text', fam.colorStrong);
+      tag.innerHTML = `${fam.en.split(' · ')[0]} <span style="color:var(--slate); font-size:11px; margin-left:4px;">${fam.cn}</span>`;
+      tag.style.cursor = 'pointer';
+      tag.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setActiveFamily(fam.id);
+      });
+      usedContainer.appendChild(tag);
+    });
+
+    const panel = document.getElementById('step-panel');
+    if (using.length === 1) {
+      panel.style.setProperty('--accent', using[0].colorHex);
+    } else {
+      panel.style.removeProperty('--accent');
+    }
+  }
+
+  // ---------- Modal open / close ----------
+
+  const overlay = document.getElementById('step-panel-overlay');
+  const closeBtn = document.getElementById('sp-close');
+
+  function openModal() {
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    document.querySelectorAll('.lane-step.selected, .lane-tall.selected')
+      .forEach(el => el.classList.remove('selected'));
+  }
+
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeModal();
+  });
+
+  // Wrap selectStep so a step click both populates the panel and opens it.
+  const _selectStepInner = selectStep;
+  selectStep = function (stepId) {
+    _selectStepInner(stepId);
+    openModal();
+  };
+
+  // ---------- Init ----------
+  applyFamilyHighlight(null);
+
+  // Click outside any interactive element clears the locked family
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.lane-cell, .lane-step, .lane-tea, .lane-tall, .used-tag, #step-panel-overlay')) {
+      if (activeFamily) {
+        activeFamily = null;
+        applyFamilyHighlight(null);
+      }
+    }
+  });
+</script>
+</body>
+</html>

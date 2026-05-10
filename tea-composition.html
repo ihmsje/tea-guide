@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chemical Composition of Fresh Tea Leaves · 茶叶鲜叶的化学组成</title>
+
+<!-- Shared design system -->
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+
+<style>
+  /* ---------- Page-specific layout ---------- */
+
+  /* Top stats bar (water vs. dry matter) */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 32px;
+    align-items: center;
+    margin-bottom: 64px;
+    padding: 32px 40px;
+    background: rgba(255, 252, 244, 0.5);
+    border: 1px solid rgba(85, 107, 63, 0.2);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .stat { text-align: center; }
+
+  .stat-number {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-variation-settings: "opsz" 144;
+    font-size: clamp(36px, 5vw, 52px);
+    line-height: 1;
+    color: var(--moss-dark);
+    letter-spacing: -0.02em;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 10px;
+    font-weight: 500;
+  }
+
+  .stat-label-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 13px;
+    color: var(--slate);
+    margin-top: 4px;
+  }
+
+  .stats-divider {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  }
+
+  /* ---------- Pie chart section ---------- */
+  .chart-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    margin-bottom: 80px;
+    padding: 48px 0;
+    border-top: 1px solid rgba(31, 42, 32, 0.1);
+    border-bottom: 1px solid rgba(31, 42, 32, 0.1);
+  }
+
+  @media (max-width: 900px) {
+    .chart-section { grid-template-columns: 1fr; gap: 40px; }
+  }
+
+  .chart-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .chart-svg {
+    width: 100%;
+    max-width: 460px;
+    height: auto;
+    filter: drop-shadow(0 4px 12px rgba(61, 48, 28, 0.12));
+  }
+
+  .chart-svg path {
+    transition: opacity 0.3s, transform 0.3s;
+    transform-origin: center;
+    cursor: pointer;
+  }
+
+  .chart-svg:hover path { opacity: 0.4; }
+  .chart-svg path:hover { opacity: 1 !important; transform: scale(1.03); }
+
+  .chart-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .chart-center-title {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 18px;
+    color: var(--moss-dark);
+  }
+
+  .chart-center-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: 0.1em;
+    margin-top: 4px;
+  }
+
+  .chart-center-sub {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--slate);
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Chart legend ---------- */
+  .legend { display: flex; flex-direction: column; gap: 14px; }
+
+  .legend-heading {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--ink);
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed rgba(31, 42, 32, 0.25);
+  }
+
+  .legend-heading-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14px;
+    color: var(--slate);
+    margin-left: 8px;
+    font-style: normal;
+  }
+
+  .legend-item {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    padding: 8px 12px;
+    margin: 0 -12px;
+    font-size: 14px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .legend-item:hover {
+    background: rgba(85, 107, 63, 0.08);
+    transform: translateX(2px);
+  }
+
+  .legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+  }
+
+  .legend-name { display: flex; flex-direction: column; }
+
+  .legend-name-en { font-weight: 500; color: var(--ink); }
+
+  .legend-name-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 12px;
+    color: var(--slate);
+  }
+
+  .legend-pct {
+    font-family: 'Fraunces', serif;
+    font-variation-settings: "opsz" 144;
+    font-weight: 500;
+    color: var(--tea);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Compound detail modal ---------- */
+  /* Hardened for substantial content: sticky header (titles + close
+     button stay visible while you scroll), wider panel, and a small
+     set of typography styles so any HTML the body contains —
+     h3/h4 sub-sections, ul/ol lists, figures, asides — renders
+     in the website's idiom. */
+  .compound-panel-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(31, 42, 32, 0.55);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+    overflow-y: auto;
+  }
+
+  .compound-panel-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.25s ease, visibility 0s linear;
+  }
+
+  .compound-panel {
+    background: var(--cream);
+    border: 1px solid rgba(31, 42, 32, 0.18);
+    border-left: 4px solid var(--accent, var(--moss));
+    border-radius: 2px;
+    padding: 0;       /* header and body have their own padding now */
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    width: 100%;
+    max-width: 800px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    margin: auto;
+    position: relative;
+    transform: translateY(12px) scale(0.985);
+    transition: transform 0.3s ease, border-left-color 0.35s ease;
+  }
+
+  .compound-panel-overlay.is-open .compound-panel {
+    transform: translateY(0) scale(1);
+  }
+
+  /* ---- Sticky header (titles + close button) ---- */
+  .compound-panel-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--cream);
+    padding: 24px 36px 18px;
+    /* Reset the global `header` margin/text-align inherited from
+       components.css — those are tuned for page-level headers and
+       would push the modal's first paragraph far below the divider. */
+    margin: 0;
+    text-align: left;
+    border-bottom: 1px solid rgba(31, 42, 32, 0.1);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .compound-panel-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .compound-panel-en {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 24px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .compound-panel-en em {
+    font-style: italic;
+    color: var(--accent, var(--moss-dark));
+  }
+
+  .compound-panel-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    color: var(--ink-soft);
+    letter-spacing: 0.12em;
+  }
+
+  .compound-panel-meta {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--slate);
+    margin-top: 10px;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .compound-panel-pct {
+    font-family: 'Work Sans', sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    color: var(--accent, var(--moss-dark));
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .compound-panel-close {
+    align-self: start;
+    background: none;
+    border: none;
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 30px;
+    line-height: 1;
+    color: var(--slate);
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 50%;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .compound-panel-close:hover {
+    background: rgba(85, 107, 63, 0.12);
+    color: var(--ink);
+  }
+
+  /* ---- Scrollable body with internal typography ---- */
+  .compound-panel-body {
+    padding: 26px 36px 36px;
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.75;
+  }
+
+  .compound-panel-body > *:first-child { margin-top: 0; }
+  .compound-panel-body > *:last-child  { margin-bottom: 0; }
+
+  /* Paragraphs */
+  .compound-panel-body p {
+    margin: 0 0 14px;
+  }
+
+  /* Chinese paragraph — sits tight below its English partner */
+  .compound-panel-body p.cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 13.5px;
+    color: var(--slate);
+    line-height: 1.85;
+    margin-top: -4px;
+    margin-bottom: 22px;
+  }
+
+  /* Major sub-heading inside the body */
+  .compound-panel-body h3 {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 19px;
+    color: var(--ink);
+    margin: 28px 0 8px;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+  }
+
+  .compound-panel-body h3 .cn {
+    display: inline;
+    font-family: 'Noto Serif SC', serif;
+    font-style: normal;
+    font-size: 14px;
+    color: var(--slate);
+    letter-spacing: 0.12em;
+    margin-left: 10px;
+    font-weight: 400;
+  }
+
+  /* Minor sub-heading */
+  .compound-panel-body h4 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--ink);
+    margin: 20px 0 6px;
+    letter-spacing: 0;
+  }
+
+  .compound-panel-body h4 .cn {
+    display: inline;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 12.5px;
+    color: var(--slate);
+    letter-spacing: 0.1em;
+    margin-left: 8px;
+    font-weight: 400;
+  }
+
+  /* Lists */
+  .compound-panel-body ul {
+    list-style: none;
+    margin: 8px 0 18px;
+    padding-left: 4px;
+  }
+
+  .compound-panel-body ul li {
+    position: relative;
+    padding-left: 20px;
+    margin-bottom: 7px;
+    line-height: 1.7;
+  }
+
+  .compound-panel-body ul li::before {
+    content: '·';
+    position: absolute;
+    left: 6px;
+    top: -2px;
+    color: var(--moss-dark);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .compound-panel-body ol {
+    margin: 8px 0 18px;
+    padding-left: 22px;
+  }
+
+  .compound-panel-body ol li {
+    margin-bottom: 6px;
+    line-height: 1.7;
+  }
+
+  /* Figures */
+  .compound-panel-body figure {
+    margin: 22px 0;
+  }
+
+  .compound-panel-body figure img {
+    width: 100%;
+    display: block;
+    border-radius: 2px;
+    border: 1px solid rgba(31, 42, 32, 0.12);
+  }
+
+  .compound-panel-body figcaption {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--slate);
+    margin-top: 6px;
+    text-align: right;
+    letter-spacing: 0.04em;
+  }
+
+  /* Callout / aside */
+  .compound-panel-body aside {
+    background: rgba(85, 107, 63, 0.07);
+    border-left: 3px solid var(--accent, var(--moss));
+    padding: 14px 18px;
+    margin: 22px 0;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .compound-panel-body aside p { margin-bottom: 8px; }
+  .compound-panel-body aside p:last-child { margin-bottom: 0; }
+
+  .compound-panel-body aside .label {
+    display: block;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--moss-dark);
+    margin-bottom: 8px;
+  }
+
+  /* Divider */
+  .compound-panel-body hr {
+    border: none;
+    border-top: 1px dashed rgba(85, 107, 63, 0.3);
+    margin: 28px 0;
+  }
+
+  /* Inline emphasis */
+  .compound-panel-body strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .compound-panel-body em {
+    font-style: italic;
+  }
+
+  /* ---- In-body visuals (used by the tea-polyphenols entry; usable
+     for any future compound that needs a small inline chart) ---- */
+
+  /* Caption used by both inline visuals */
+  .compound-panel-body .viz-caption {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--slate);
+    text-align: center;
+    letter-spacing: 0.06em;
+    margin-bottom: 14px;
+  }
+
+  /* Two-panel polyphenol visual — left: oxidation level, right: intact
+     polyphenol content as the inverse. Echoes the table-style figures
+     in the source illustration (鲜叶 plate · oxidation bars / jars). */
+  .compound-panel-body .poly-viz {
+    margin: 22px 0 26px;
+  }
+  .compound-panel-body .poly-viz-panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 44px;
+    background: rgba(255, 252, 244, 0.55);
+    border: 1px solid rgba(31, 42, 32, 0.08);
+    border-radius: 2px;
+    padding: 18px 22px 20px;
+    position: relative;
+  }
+  /* Vertical dashed divider down the center of the gap, separating the
+     oxidation and intact-polyphenols panels. */
+  .compound-panel-body .poly-viz-panels::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 22px;
+    bottom: 22px;
+    width: 0;
+    border-left: 1px dashed rgba(85, 107, 63, 0.3);
+    pointer-events: none;
+  }
+  @media (max-width: 600px) {
+    .compound-panel-body .poly-viz-panels {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    /* In stacked mode, the divider becomes horizontal */
+    .compound-panel-body .poly-viz-panels::before {
+      left: 22px;
+      right: 22px;
+      top: 50%;
+      bottom: auto;
+      width: auto;
+      border-left: none;
+      border-top: 1px dashed rgba(85, 107, 63, 0.3);
+    }
+  }
+  .compound-panel-body .poly-panel-title {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink);
+    text-align: center;
+    letter-spacing: 0.04em;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px dashed rgba(85, 107, 63, 0.25);
+    line-height: 1.3;
+  }
+  .compound-panel-body .poly-panel-title .cn {
+    font-family: 'Noto Serif SC', serif;
+    font-style: normal;
+    font-size: 12px;
+    color: var(--slate);
+    letter-spacing: 0.18em;
+    margin-left: 6px;
+    /* override broader p.cn / h3 .cn rules */
+    display: inline;
+    border: none;
+    padding: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    line-height: 1.3;
+  }
+
+  /* Bilingual tea-name stack — shared between both panels */
+  .compound-panel-body .poly-tea {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .compound-panel-body .poly-tea-en {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 12.5px;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+  .compound-panel-body .poly-tea-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 10.5px;
+    color: var(--slate);
+    letter-spacing: 0.06em;
+    margin-top: 1px;
+  }
+
+  /* Left panel: oxidation rows */
+  .compound-panel-body .ox-rows {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    row-gap: 14px;
+    column-gap: 10px;
+    align-items: center;
+  }
+  .compound-panel-body .ox-row { display: contents; }
+  .compound-panel-body .ox-bar {
+    height: 8px;
+    background: rgba(31, 42, 32, 0.06);
+    border-radius: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+  .compound-panel-body .ox-bar > span {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: var(--family-color, var(--moss));
+    border-radius: 1px;
+  }
+  .compound-panel-body .ox-label {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-align: right;
+  }
+  .compound-panel-body .ox-label-en {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+  }
+  .compound-panel-body .ox-label-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 10.5px;
+    color: var(--slate);
+    letter-spacing: 0.06em;
+    margin-top: 1px;
+  }
+
+  /* Right panel: jar rows (count = relative intact polyphenol content).
+     No tea-name column — rows are aligned in parallel with the left panel.
+     The 多 / Less marks sit on the LEFT, with a dotted vertical connector
+     running between them. */
+  .compound-panel-body .jar-rows {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    row-gap: 14px;
+    column-gap: 14px;
+    align-items: center;
+    position: relative;
+  }
+  .compound-panel-body .jar-row { display: contents; }
+  .compound-panel-body .jars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-wrap: wrap;
+    /* Match the left panel's row height (driven by stacked tea name) so
+       rows in both panels line up horizontally. */
+    min-height: 28px;
+  }
+  .compound-panel-body .jar {
+    display: inline-block;
+    width: 10px;
+    height: 16px;
+    background: rgba(85, 107, 63, 0.18);
+    border: 1px solid rgba(85, 107, 63, 0.55);
+    border-radius: 2px 2px 3px 3px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .compound-panel-body .jar::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 5px;
+    height: 3px;
+    background: rgba(85, 107, 63, 0.55);
+    border-radius: 1px 1px 0 0;
+  }
+  .compound-panel-body .jar-mark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .compound-panel-body .jar-mark-en {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--rust);
+    letter-spacing: 0.04em;
+  }
+  .compound-panel-body .jar-mark-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 11px;
+    color: var(--rust);
+    letter-spacing: 0.06em;
+    margin-top: 1px;
+  }
+  /* Vertical dotted connector between 多 and 少, on the LEFT side
+     (running through the center of the 40px mark column). */
+  .compound-panel-body .jar-rows::after {
+    content: '';
+    position: absolute;
+    left: 20px;
+    top: 28px;
+    bottom: 28px;
+    width: 0;
+    border-right: 1.5px dotted var(--rust);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* Compact catechins chart — modal-sized version of the standalone draft
+     in /_drafts/catechins-chart.html. Top "Catechins" tier is dropped
+     because the heading directly above it provides that context. */
+  .compound-panel-body .catechins-chart {
+    background: rgba(255, 252, 244, 0.6);
+    border: 1px solid rgba(31, 42, 32, 0.1);
+    border-radius: 2px;
+    padding: 22px 22px 18px;
+    margin: 22px 0 26px;
+  }
+  .compound-panel-body .cc-tier {
+    display: grid;
+    grid-template-columns: 70fr 30fr;
+    column-gap: 10px;
+    margin-bottom: 4px;
+  }
+  .compound-panel-body .cc-label {
+    text-align: center;
+    font-family: 'Fraunces', serif;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .compound-panel-body .cc-label .cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 11.5px;
+    color: var(--slate);
+    letter-spacing: 0.12em;
+    margin-left: 4px;
+    /* override the broader rule that gives .cn a top divider */
+    border: none;
+    padding: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    display: inline;
+    line-height: inherit;
+  }
+  .compound-panel-body .cc-bracket {
+    height: 8px;
+    margin: 5px 6px 0;
+    border-top: 1.5px solid rgba(85, 107, 63, 0.4);
+    border-left: 1.5px solid rgba(85, 107, 63, 0.4);
+    border-right: 1.5px solid rgba(85, 107, 63, 0.4);
+    border-radius: 6px 6px 0 0;
+    position: relative;
+  }
+  .compound-panel-body .cc-bracket::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    transform: translateX(-50%);
+    width: 1.5px;
+    height: 5px;
+    background: rgba(85, 107, 63, 0.4);
+  }
+  .compound-panel-body .cc-bar {
+    display: grid;
+    grid-template-columns: 20fr 50fr 10fr 20fr;
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    overflow: hidden;
+    height: 50px;
+  }
+  .compound-panel-body .cc-segment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-style: italic;
+    font-size: 17px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    border-right: 1px dashed rgba(255, 255, 255, 0.5);
+  }
+  .compound-panel-body .cc-segment:last-child { border-right: none; }
+  .compound-panel-body .cc-seg-ecg  { background: var(--moss-dark); }
+  .compound-panel-body .cc-seg-egcg { background: var(--green-tea); }
+  .compound-panel-body .cc-seg-ec   { background: var(--rust); }
+  .compound-panel-body .cc-seg-egc  { background: var(--amber); }
+  .compound-panel-body .cc-names {
+    display: grid;
+    grid-template-columns: 20fr 50fr 10fr 20fr;
+    margin-top: 8px;
+    column-gap: 4px;
+  }
+  .compound-panel-body .cc-name { text-align: center; }
+  .compound-panel-body .cc-abbr {
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--moss-dark);
+    letter-spacing: 0.18em;
+  }
+  .compound-panel-body .cc-effects {
+    display: grid;
+    grid-template-columns: 70fr 30fr;
+    margin-top: 16px;
+    column-gap: 10px;
+  }
+  .compound-panel-body .cc-effect {
+    text-align: center;
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--ink-soft);
+    padding-top: 14px;
+    position: relative;
+    line-height: 1.4;
+  }
+  .compound-panel-body .cc-effect::before {
+    content: '↓';
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(31, 42, 32, 0.4);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 11px;
+  }
+  .compound-panel-body .cc-effect .cn {
+    display: block;
+    font-family: 'Noto Serif SC', serif;
+    font-style: normal;
+    font-size: 10.5px;
+    color: var(--slate);
+    letter-spacing: 0.1em;
+    margin-top: 3px;
+    /* override broader .cn rule */
+    border: none;
+    padding: 0;
+    margin-bottom: 0;
+    line-height: 1.4;
+  }
+
+  /* ---- Polyphenol families chart — pie showing the 4 sub-families by
+     share of total polyphenols, with a bilingual legend on the right. ---- */
+  .compound-panel-body .families-chart {
+    background: rgba(255, 252, 244, 0.6);
+    border: 1px solid rgba(31, 42, 32, 0.1);
+    border-radius: 2px;
+    padding: 22px 22px 20px;
+    margin: 18px 0 24px;
+  }
+  .compound-panel-body .fc-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  @media (max-width: 600px) {
+    .compound-panel-body .fc-grid {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      gap: 18px;
+    }
+  }
+  .compound-panel-body .fc-pie {
+    width: 200px;
+    height: 200px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px 12px rgba(61, 48, 28, 0.12));
+  }
+  .compound-panel-body .fc-pie path {
+    stroke: var(--cream);
+    stroke-width: 1.5;
+  }
+  /* Family colors — applied to both the pie slices (fill) and the legend
+     swatches (background), so the same class keys both representations. */
+  .compound-panel-body .fc-seg-catechins    { background: var(--green-tea); fill: var(--green-tea); }
+  .compound-panel-body .fc-seg-flavones     { background: var(--moss-dark); fill: var(--moss-dark); }
+  .compound-panel-body .fc-seg-phenolic     { background: var(--amber);     fill: var(--amber); }
+  .compound-panel-body .fc-seg-anthocyanins { background: var(--rust);      fill: var(--rust); }
+
+  .compound-panel-body .fc-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .compound-panel-body .fc-legend-item {
+    display: grid;
+    grid-template-columns: 12px auto auto 1fr;
+    align-items: baseline;
+    column-gap: 10px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .compound-panel-body .fc-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    align-self: center;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  }
+  .compound-panel-body .fc-name-en {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .compound-panel-body .fc-name-cn {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 11.5px;
+    color: var(--slate);
+    letter-spacing: 0.05em;
+  }
+  .compound-panel-body .fc-pct {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  @media (max-width: 600px) {
+    .compound-panel-header { padding: 20px 22px 14px; }
+    .compound-panel-body   { padding: 22px 22px 28px; }
+    .compound-panel-en     { font-size: 21px; }
+    .compound-panel-cn     { font-size: 15px; }
+  }
+
+  /* ---------- Page-specific entrance animation ---------- */
+  .stats-bar, .chart-section {
+    animation: fadeUp 0.8s ease-out backwards;
+  }
+  .stats-bar     { animation-delay: 0.1s; }
+  .chart-section { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="breadcrumb">
+    <a href="index.html">A Field Guide to Tea</a>
+    <span class="sep">/</span>
+    Composition
+  </div>
+
+  <header>
+    <h1>The Chemical Composition of<br><em>Fresh Tea Leaves</em></h1>
+    <div class="title-cn">茶 叶 鲜 叶 的 化 学 组 成</div>
+    <p class="subtitle">A breakdown of what a living tea leaf is made of.</p>
+  </header>
+
+  <!-- Top stats: water vs dry matter -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-number">75–78%</div>
+      <div class="stat-label">Water</div>
+      <div class="stat-label-cn">水分</div>
+    </div>
+    <div class="stats-divider"></div>
+    <div class="stat">
+      <div class="stat-number">22–25%</div>
+      <div class="stat-label">Dry Matter</div>
+      <div class="stat-label-cn">干物质</div>
+    </div>
+  </div>
+
+  <!-- Pie chart section: dry matter breakdown -->
+  <div class="chart-section">
+    <div class="chart-wrapper">
+      <svg class="chart-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+        <g id="pie-slices"></g>
+      </svg>
+      <div class="chart-center">
+        <div class="chart-center-title">Dry Matter</div>
+        <div class="chart-center-cn">干物质总量</div>
+        <div class="chart-center-sub">by composition</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-heading">Composition of dry matter <span class="legend-heading-cn">干物质组成</span></div>
+      <div id="legend-items"></div>
+    </div>
+  </div>
+
+  <!-- Compound detail modal — opens when a pie slice or legend item is clicked.
+       Header (titles + close button) is sticky so it stays visible while
+       scrolling through long content. -->
+  <div class="compound-panel-overlay" id="compound-panel-overlay" aria-hidden="true">
+    <div class="compound-panel" id="compound-panel" role="dialog" aria-modal="true" aria-labelledby="cp-en">
+      <header class="compound-panel-header">
+        <div class="compound-panel-titles">
+          <div class="compound-panel-en" id="cp-en"></div>
+          <div class="compound-panel-cn" id="cp-cn"></div>
+          <div class="compound-panel-meta" id="cp-meta"></div>
+        </div>
+        <button class="compound-panel-close" id="cp-close" type="button" aria-label="Close">×</button>
+      </header>
+      <div class="compound-panel-body" id="cp-body"></div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="ornament">❦</span>
+    A Field Guide to Tea
+    <span class="ornament">❦</span>
+  </footer>
+
+</div>
+
+<script>
+  // Single source of truth: each compound carries the data needed for
+  // the pie slice, the legend row, and the detail modal.
+  const COMPOUNDS = [
+    {
+      en: 'Tea Polyphenols', cn: '茶多酚',
+      pct: 27, range: '18 – 36%', color: '#556b3f',
+      meta: 'What makes tea tea',
+      metaCn: '',
+      body: `
+        <p>Tea polyphenols are the heart of the leaf. They make up <strong>18 – 36%</strong> of dry tea, and in the broad-leaf cultivars of Yunnan (<em>云南大叶种</em>, "Yunnan big-leaf") the figure can climb above 40%. No other plant has more polyphenols — they are, more than caffeine or theanine, what makes tea <em>tea</em>.</p>
+
+        <p>How those polyphenols transform during processing is the single most important variable in tea-making. The six tea families are essentially six different settings on a polyphenol-oxidation dial — green tea preserves them almost intact, black and dark teas convert most of them, and the others sit somewhere in between.</p>
+
+        <div class="poly-viz">
+          <div class="viz-caption">Polyphenol oxidation vs. intact polyphenols across the six families · 六大茶类的氧化与茶多酚含量</div>
+          <div class="poly-viz-panels">
+
+            <div class="poly-panel">
+              <div class="poly-panel-title">Polyphenol oxidation <span class="cn">茶多酚的氧化程度</span></div>
+              <div class="ox-rows">
+                <div class="ox-row" style="--family-color: #6b8a3d;">
+                  <div class="poly-tea"><span class="poly-tea-en">Green</span><span class="poly-tea-cn">绿茶</span></div>
+                  <div class="ox-bar"><span style="width: 0%;"></span></div>
+                  <div class="ox-label"><span class="ox-label-en">None</span><span class="ox-label-cn">不氧化</span></div>
+                </div>
+                <div class="ox-row" style="--family-color: #b8a971;">
+                  <div class="poly-tea"><span class="poly-tea-en">White</span><span class="poly-tea-cn">白茶</span></div>
+                  <div class="ox-bar"><span style="width: 10%;"></span></div>
+                  <div class="ox-label"><span class="ox-label-en">Slight</span><span class="ox-label-cn">轻微氧化</span></div>
+                </div>
+                <div class="ox-row" style="--family-color: #b89635;">
+                  <div class="poly-tea"><span class="poly-tea-en">Yellow</span><span class="poly-tea-cn">黄茶</span></div>
+                  <div class="ox-bar"><span style="width: 22%;"></span></div>
+                  <div class="ox-label"><span class="ox-label-en">Mild</span><span class="ox-label-cn">微氧化</span></div>
+                </div>
+                <div class="ox-row" style="--family-color: #3f7360;">
+                  <div class="poly-tea"><span class="poly-tea-en">Oolong</span><span class="poly-tea-cn">乌龙茶</span></div>
+                  <div class="ox-bar"><span style="width: 50%;"></span></div>
+                  <div class="ox-label"><span class="ox-label-en">Partial</span><span class="ox-label-cn">部分氧化</span></div>
+                </div>
+                <div class="ox-row" style="--family-color: #a6502e;">
+                  <div class="poly-tea"><span class="poly-tea-en">Black</span><span class="poly-tea-cn">红茶</span></div>
+                  <div class="ox-bar"><span style="width: 95%;"></span></div>
+                  <div class="ox-label"><span class="ox-label-en">Full</span><span class="ox-label-cn">全氧化</span></div>
+                </div>
+                <div class="ox-row" style="--family-color: #2e1c12;">
+                  <div class="poly-tea"><span class="poly-tea-en">Dark</span><span class="poly-tea-cn">黑茶</span></div>
+                  <div class="ox-bar"><span style="width: 100%;"></span></div>
+                  <div class="ox-label"><span class="ox-label-en">Post-ferment</span><span class="ox-label-cn">后氧化</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="poly-panel">
+              <div class="poly-panel-title">Intact polyphenols <span class="cn">茶多酚的含量</span></div>
+              <div class="jar-rows">
+                <div class="jar-row">
+                  <div class="jar-mark"><span class="jar-mark-en">More</span><span class="jar-mark-cn">多</span></div>
+                  <div class="jars"><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span></div>
+                </div>
+                <div class="jar-row">
+                  <span></span>
+                  <div class="jars"><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span></div>
+                </div>
+                <div class="jar-row">
+                  <span></span>
+                  <div class="jars"><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span></div>
+                </div>
+                <div class="jar-row">
+                  <span></span>
+                  <div class="jars"><span class="jar"></span><span class="jar"></span><span class="jar"></span></div>
+                </div>
+                <div class="jar-row">
+                  <span></span>
+                  <div class="jars"><span class="jar"></span><span class="jar"></span></div>
+                </div>
+                <div class="jar-row">
+                  <div class="jar-mark"><span class="jar-mark-en">Less</span><span class="jar-mark-cn">少</span></div>
+                  <div class="jars"><span class="jar"></span></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <h3>The four polyphenol families <span class="cn">茶多酚四大类</span></h3>
+
+        <p>Within the polyphenol category, there are four main sub-families. Catechins are the largest and most important one.</p>
+
+        <div class="families-chart">
+          <div class="fc-grid">
+            <svg class="fc-pie" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg" aria-label="Polyphenol family proportions">
+              <path class="fc-seg-catechins"    d="M 110 110 L 110 10 A 100 100 0 1 1 10 110 Z"/>
+              <path class="fc-seg-flavones"     d="M 110 110 L 10 110 A 100 100 0 0 1 29.1 51.2 Z"/>
+              <path class="fc-seg-phenolic"     d="M 110 110 L 29.1 51.2 A 100 100 0 0 1 79.1 14.9 Z"/>
+              <path class="fc-seg-anthocyanins" d="M 110 110 L 79.1 14.9 A 100 100 0 0 1 110 10 Z"/>
+            </svg>
+            <div class="fc-legend">
+              <div class="fc-legend-item">
+                <span class="fc-swatch fc-seg-catechins"></span>
+                <span class="fc-name-en">Catechins</span>
+                <span class="fc-name-cn">儿茶素类 · 黄烷醇</span>
+                <span class="fc-pct">~ 75%</span>
+              </div>
+              <div class="fc-legend-item">
+                <span class="fc-swatch fc-seg-flavones"></span>
+                <span class="fc-name-en">Flavones/anthoxanthins</span>
+                <span class="fc-name-cn">黄酮类</span>
+                <span class="fc-pct">~ 10%</span>
+              </div>
+              <div class="fc-legend-item">
+                <span class="fc-swatch fc-seg-phenolic"></span>
+                <span class="fc-name-en">Phenolic acids &amp; depsides</span>
+                <span class="fc-name-cn">酚酸和缩酚酸类</span>
+                <span class="fc-pct">~ 10%</span>
+              </div>
+              <div class="fc-legend-item">
+                <span class="fc-swatch fc-seg-anthocyanins"></span>
+                <span class="fc-name-en">Anthocyanins</span>
+                <span class="fc-name-cn">花青素类</span>
+                <span class="fc-pct">~ 5%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Catechins <span class="cn">儿茶素</span></h3>
+
+        <p>Catechins are where the action is. The differences between the six tea families — in color, in aroma, in flavor — all trace back to how their catechins are transformed during processing.</p>
+
+        <p>Catechins themselves split into two sub-families with very different sensory profiles:</p>
+
+        <h4>Ester-type <span class="cn">酯型儿茶素</span></h4>
+        <p>Also called <em>complex catechins</em> (复杂型儿茶素). <strong>Strongly astringent, noticeably bitter.</strong> Two molecules dominate this group:</p>
+        <ul>
+          <li><strong>ECG</strong> — epicatechin gallate (表儿茶素没食子酸酯), about <em>20%</em> of all tea polyphenols</li>
+          <li><strong>EGCG</strong> — epigallocatechin gallate (表没食子儿茶素没食子酸酯), about <em>50%</em> of all tea polyphenols, and the single most abundant catechin in the leaf</li>
+        </ul>
+
+        <h4>Free-type <span class="cn">游离型儿茶素</span></h4>
+        <p>Also called <em>simple catechins</em> (简单型儿茶素). <strong>Mildly astringent, smooth or not bitter at all.</strong></p>
+        <ul>
+          <li><strong>EC</strong> — epicatechin (表儿茶素), about <em>10%</em> of all tea polyphenols</li>
+          <li><strong>EGC</strong> — epigallocatechin (表没食子儿茶素), about <em>20%</em> of all tea polyphenols</li>
+        </ul>
+
+        <div class="catechins-chart">
+          <div class="viz-caption">The four catechins, as a share of total tea polyphenols · 占茶多酚总量</div>
+          <div class="cc-tier">
+            <div>
+              <div class="cc-label">Ester-type <span class="cn">酯型</span></div>
+              <div class="cc-bracket"></div>
+            </div>
+            <div>
+              <div class="cc-label">Free-type <span class="cn">游离型</span></div>
+              <div class="cc-bracket"></div>
+            </div>
+          </div>
+          <div class="cc-bar">
+            <div class="cc-segment cc-seg-ecg">20%</div>
+            <div class="cc-segment cc-seg-egcg">50%</div>
+            <div class="cc-segment cc-seg-ec">10%</div>
+            <div class="cc-segment cc-seg-egc">20%</div>
+          </div>
+          <div class="cc-names">
+            <div class="cc-name"><span class="cc-abbr">ECG</span></div>
+            <div class="cc-name"><span class="cc-abbr">EGCG</span></div>
+            <div class="cc-name"><span class="cc-abbr">EC</span></div>
+            <div class="cc-name"><span class="cc-abbr">EGC</span></div>
+          </div>
+          <div class="cc-effects">
+            <div class="cc-effect">
+              Strongly astringent · bitter
+              <span class="cn">强烈收敛 · 苦涩</span>
+            </div>
+            <div class="cc-effect">
+              Mildly astringent · smooth
+              <span class="cn">收敛较弱 · 醇</span>
+            </div>
+          </div>
+        </div>
+
+        <h3>Flavones/anthoxanthins <span class="cn">黄酮类</span></h3>
+
+        <p>Flavones (also <em>anthoxanthins</em>, <em>花黄素</em>) are essentially the oxidized form of catechins. They are yellow, and because they are water-soluble, they contribute the yellow tint to green tea. This is not to be confused with theaflavins (<em>茶黄素</em>), a product of catechin oxidation during black-tea processing which gives a yellow-red color to black tea, but does not appear in green tea.</p>
+
+        <h3>Phenolic acids &amp; depsides <span class="cn">酚酸和缩酚酸类</span></h3>
+
+        <p>Tea aroma reaches you in two distinct ways:</p>
+
+        <ul>
+          <li><strong>Through the nose</strong> (<em>嗅觉</em>) — the volatile fragrance you smell as you raise the cup.</li>
+          <li><strong>Through the mouth</strong> (<em>香入水</em>, <em>xiāngrùshuǐ</em>, "fragrance entering the water") — the aroma perceived inside the mouth while tasting.</li>
+        </ul>
+
+        <p>Phenolic acids and depsides are one of the main compounds responsible for <em>香入水</em>. Their concentration is positively correlated with the perceived quality of a tea — more of them, generally, the better the cup.</p>
+
+        <h3>Anthocyanins <span class="cn">花青素类</span></h3>
+
+        <p>Anthocyanins (also <em>花色素</em>) are pH-sensitive pigments — the color they produce in the cup shifts with the acidity of the water you brew with.</p>
+
+        <p>On the tongue they are pungent and sharply bitter-astringent. Even at small concentrations they have an outsized effect on a tea's quality — usually a negative one.</p>
+      `,
+      bodyCn: ''
+    },
+    {
+      en: 'Proteins', cn: '蛋白质',
+      pct: 25, range: '20 – 30%', color: '#8a6d3b',
+      meta: 'Primary metabolite · structural',
+      metaCn: '初级代谢产物',
+      body: 'Mainly <strong>albumins and globulins</strong>. As primary metabolites, proteins form the structural matrix of the leaf itself; they contribute little to flavor directly but are the substrate from which amino acids — and theanine — are released during processing.',
+      bodyCn: '主要是白蛋白、球蛋白等。作为初级代谢产物,构成茶树叶片的基本结构;制茶过程中,蛋白质水解为氨基酸,茶氨酸由此而来。'
+    },
+    {
+      en: 'Sugars', cn: '糖类',
+      pct: 22, range: '20 – 25%', color: '#b8803a',
+      meta: 'Primary metabolite · sweetness & body',
+      metaCn: '初级代谢产物',
+      body: '<strong>Cellulose, hemicellulose, pectin</strong>, tea saponin, lipopolysaccharides, glucose, and maltose. The structural carbohydrates form the leaf; the soluble sugars contribute to a finished tea\'s body and lingering sweetness.',
+      bodyCn: '主要是纤维素、半纤维素、果胶、茶皂素、脂多糖、葡萄糖、麦芽糖等。结构糖构成叶体,可溶性糖则赋予茶汤厚度与回甘。'
+    },
+    {
+      en: 'Lipids', cn: '脂类',
+      pct: 8, range: '~ 8%', color: '#c4633a',
+      meta: 'Primary metabolite · cell membranes',
+      metaCn: '初级代谢产物',
+      body: 'Fats, <strong>phospholipids</strong>, glycerolipids, sulfolipids, and glycolipids. Mostly cell-membrane material, but their oxidation products during processing become a quiet contributor to aroma — particularly in long-stored teas.',
+      bodyCn: '主要是脂肪、磷脂、甘油脂、硫脂和糖脂等。多为细胞膜成分;其氧化产物在制茶与陈化过程中亦为香气来源之一。'
+    },
+    {
+      en: 'Alkaloids', cn: '生物碱',
+      pct: 4, range: '3 – 5%', color: '#8a3a2a',
+      meta: 'Caffeine · the lift of the cup',
+      metaCn: '咖啡碱 · 茶之提神',
+      body: 'Mainly <strong>caffeine</strong>, alongside small amounts of theophylline and theobromine. Caffeine is bitter on its own; in a brew, it binds with catechins to form complexes that soften both — which is why a well-balanced tea reads less bitter than its caffeine load alone would suggest.',
+      bodyCn: '主要是咖啡碱,亦有少量茶碱与可可碱。咖啡碱本味苦,然在茶汤中与茶多酚络合,苦味相互调和,故饮之提神而不刺。'
+    },
+    {
+      en: 'Organic Acids', cn: '有机酸',
+      pct: 3, range: '~ 3%', color: '#c9a961',
+      meta: 'Brightness · subtle acidity',
+      metaCn: '茶汤之鲜亮',
+      body: '<strong>Malic, citric, and oxalic acids</strong>, plus fatty acids and gallic acid. Present in small amounts, but they sharpen the brew\'s brightness and shape its pH.',
+      bodyCn: '主要是苹果酸、柠檬酸、草酸,以及脂肪酸、没食子酸等。含量虽微,却令茶汤明亮活泼,影响茶汤酸碱。'
+    },
+    {
+      en: 'Amino Acids', cn: '氨基酸',
+      pct: 2.5, range: '1 – 4%', color: '#3f5130',
+      meta: 'Theanine · umami sweetness',
+      metaCn: '茶氨酸 · 鲜爽之源',
+      body: '26 types identified — chiefly <strong>theanine</strong>, aspartic acid, and glutamic acid. Theanine is the source of tea\'s savory-sweet umami character (鲜) and is unique to <em>Camellia sinensis</em> and one or two related species.',
+      bodyCn: '已发现26种,主要是茶氨酸、天门冬氨酸、谷氨酸等。茶氨酸是茶汤鲜爽甘甜之主要来源,几乎只见于山茶属。'
+    },
+    {
+      en: 'Enzymes', cn: '酶',
+      pct: 3.6, range: 'catalytic', color: '#4a5d3a',
+      meta: 'The engine of processing',
+      metaCn: '制茶之引擎',
+      body: '<strong>Hydrolases, phosphorylases, lyases, oxidoreductases</strong>, and isoenzymes. Their mass is small but their role is central — they drive every phase of tea-processing chemistry, from withering to oxidation. Kill-green halts them; that is why the step exists.',
+      bodyCn: '主要是水解酶、磷酸化酶、裂解酶、氧化还原酶、同工酶等。质量虽微,作用却大 —— 是制茶过程中所有生化反应的驱动者。杀青即为终止酶活,六大茶类由此分流。'
+    },
+    {
+      en: 'Pigments', cn: '色素',
+      pct: 1, range: '~ 1%', color: '#7a8b3d',
+      meta: 'The color of the leaf & the brew',
+      metaCn: '叶色与汤色',
+      body: '<strong>Chlorophyll, xanthophyll, carotene, flavonoids, anthocyanins</strong>, and the oxidation products of tea polyphenols. Together they decide the green of the leaf and the gold, amber, or red of the cup.',
+      bodyCn: '主要是叶绿素、叶黄素、胡萝卜素、黄酮类、花青素,以及茶多酚之氧化产物。共同决定叶之青绿与汤之金、橙、红。'
+    },
+    {
+      en: 'Vitamins', cn: '维生素',
+      pct: 0.8, range: '0.6 – 1.0%', color: '#a48a3a',
+      meta: 'Trace nutrients',
+      metaCn: '微量营养',
+      body: 'Vitamins <strong>C, A, E, D, B<sub>1</sub>, B<sub>2</sub>, B<sub>3</sub>, B<sub>5</sub>, B<sub>11</sub>, K, and H</strong>. Modest in absolute terms, but tea has historically been a meaningful vitamin source in cultures where vegetable intake fluctuated by season.',
+      bodyCn: '主要有维生素 C、A、E、D、B₁、B₂、B₃、B₅、B₁₁、K、H 等。含量不丰,然在蔬果稀缺之地,茶亦为维生素之要源。'
+    },
+    {
+      en: 'Inorganics', cn: '无机物',
+      pct: 3, range: '2 – 4%', color: '#6b7a6e',
+      meta: 'Minerals & ash · 矿物元素',
+      metaCn: '矿物元素',
+      body: 'Roughly 2–4% of the fresh leaf is mineral matter. The water-insoluble portion (≈1.5–3%) is mainly <strong>potassium (K), phosphorus (P), calcium (Ca), magnesium (Mg)</strong>, and iron. The water-soluble remainder dissolves into the brew and contributes the mineral notes you taste at the back of a finished cup.',
+      bodyCn: '茶叶中的矿物元素约占鲜叶的 2–4%。水不溶性部分(约 1.5–3%)主要为钾、磷、钙、镁、铁等;水溶性部分溶于茶汤,为茶带来矿物风味。'
+    },
+    {
+      en: 'Aromatics', cn: '芳香物质',
+      pct: 0.1, range: '0.005 – 0.03%', color: '#d4a45c',
+      meta: 'Tiny mass · enormous impact',
+      metaCn: '微量而决定香气',
+      body: 'Roughly <strong>50 identified compounds</strong> — mostly alcohols, with smaller fractions of ethers and acids. By mass they are vanishingly small; in sensory terms they are the entire bouquet of a finished tea, and processing is largely the art of coaxing the right ones out.',
+      bodyCn: '约50种,以醇类为主,兼有部分醚类和酸类化合物。含量极微,然茶之芳香尽在于此 —— 制茶之道,大半即诱发其香。'
+    },
+  ];
+
+  // Build SVG donut
+  const svg = document.getElementById('pie-slices');
+  const cx = 150, cy = 150, rOuter = 120, rInner = 60;
+  let angle = -Math.PI / 2; // start at top
+  const total = COMPOUNDS.reduce((sum, c) => sum + c.pct, 0);
+
+  COMPOUNDS.forEach(c => {
+    const sliceAngle = (c.pct / total) * 2 * Math.PI;
+    const endAngle = angle + sliceAngle;
+    const largeArc = sliceAngle > Math.PI ? 1 : 0;
+
+    const x1 = cx + rOuter * Math.cos(angle);
+    const y1 = cy + rOuter * Math.sin(angle);
+    const x2 = cx + rOuter * Math.cos(endAngle);
+    const y2 = cy + rOuter * Math.sin(endAngle);
+    const x3 = cx + rInner * Math.cos(endAngle);
+    const y3 = cy + rInner * Math.sin(endAngle);
+    const x4 = cx + rInner * Math.cos(angle);
+    const y4 = cy + rInner * Math.sin(angle);
+
+    const d = [
+      `M ${x1} ${y1}`,
+      `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${x2} ${y2}`,
+      `L ${x3} ${y3}`,
+      `A ${rInner} ${rInner} 0 ${largeArc} 0 ${x4} ${y4}`,
+      'Z'
+    ].join(' ');
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', c.color);
+    path.setAttribute('stroke', '#f4ecd8');
+    path.setAttribute('stroke-width', '1.5');
+    path.innerHTML = `<title>${c.en} · ${c.cn} · ${c.range}</title>`;
+    path.addEventListener('click', () => openCompound(c));
+    svg.appendChild(path);
+
+    angle = endAngle;
+  });
+
+  // Build legend in a curated reading order (primary metabolites first,
+  // trace compounds at the end)
+  const LEGEND_ORDER = [
+    'Tea Polyphenols', 'Proteins', 'Sugars', 'Lipids',
+    'Alkaloids', 'Amino Acids', 'Organic Acids',
+    'Pigments', 'Vitamins', 'Aromatics', 'Enzymes', 'Inorganics'
+  ];
+
+  const legendContainer = document.getElementById('legend-items');
+  LEGEND_ORDER.forEach(name => {
+    const c = COMPOUNDS.find(x => x.en === name);
+    if (!c) return;
+    const div = document.createElement('div');
+    div.className = 'legend-item';
+    div.innerHTML = `
+      <div class="legend-swatch" style="background:${c.color}"></div>
+      <div class="legend-name">
+        <span class="legend-name-en">${c.en}</span>
+        <span class="legend-name-cn">${c.cn}</span>
+      </div>
+      <div class="legend-pct">${c.range}</div>
+    `;
+    div.addEventListener('click', () => openCompound(c));
+    legendContainer.appendChild(div);
+  });
+
+  // ---------- Compound detail modal ----------
+
+  const overlay = document.getElementById('compound-panel-overlay');
+  const panel   = document.getElementById('compound-panel');
+  const closeBtn = document.getElementById('cp-close');
+
+  // If body content is already block-level HTML (h3, ul, figure, etc.),
+  // pass it through. Otherwise wrap a plain string in a single <p>. This
+  // lets us mix terse single-paragraph compounds with richly structured
+  // sub-page content under the same data shape.
+  // Trimming first matters: a leading newline + indentation in a template
+  // literal becomes a whitespace text node before the first block, which
+  // renders as a phantom empty line at the body's line-height.
+  const BLOCK_TAG_RE = /<(p|h[1-6]|ul|ol|figure|aside|section|div|hr)\b/i;
+  function ensureBlock(html, className) {
+    if (!html) return '';
+    const trimmed = html.trim();
+    if (BLOCK_TAG_RE.test(trimmed)) return trimmed;
+    return `<p${className ? ` class="${className}"` : ''}>${trimmed}</p>`;
+  }
+
+  function openCompound(c) {
+    panel.style.setProperty('--accent', c.color);
+    document.getElementById('cp-en').innerHTML = c.en;
+    document.getElementById('cp-cn').textContent = c.cn;
+    const metaCnPart = c.metaCn
+      ? ` · <span style="font-family:'Noto Serif SC', serif; letter-spacing:0.12em;">${c.metaCn}</span>`
+      : '';
+    document.getElementById('cp-meta').innerHTML = `
+      <span class="compound-panel-pct">${c.range}</span>
+      <span>${c.meta}${metaCnPart}</span>
+    `;
+    // Body text is English-only by design; bilingual content lives at
+     // the keyword level (compound name, headings, inline terms).
+    document.getElementById('cp-body').innerHTML = ensureBlock(c.body);
+
+    // Each opening starts at the top of the panel content
+    panel.scrollTop = 0;
+
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeCompound() {
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  closeBtn.addEventListener('click', closeCompound);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeCompound();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeCompound();
+  });
+</script>
+</body>
+</html>

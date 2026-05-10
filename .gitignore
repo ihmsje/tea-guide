@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+
+# Claude Code's local project settings
+.claude/
+
+# Local backup snapshots — kept out of the public repo
+_backups/

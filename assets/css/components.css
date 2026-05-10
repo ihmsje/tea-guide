@@ -1,0 +1,110 @@
+/* =============================================================
+   Shared components · 通 用 组 件
+   Page header (h1, title-cn, subtitle), section heading,
+   footer, and the entrance animation. Every page in the
+   Field Guide composes from these blocks.
+   ============================================================= */
+
+/* ---------- Page header (the title block at the top) ---------- */
+
+header {
+  text-align: center;
+  padding-bottom: 40px;
+  margin-bottom: 48px;
+}
+
+h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 144;
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1.05;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+
+h1 em {
+  font-style: italic;
+  color: var(--moss-dark);
+  font-weight: 400;
+}
+
+.title-cn {
+  font-family: 'Noto Serif SC', serif;
+  font-weight: 400;
+  font-size: clamp(18px, 2.5vw, 24px);
+  color: var(--ink-soft);
+  letter-spacing: 0.15em;
+  margin-top: 12px;
+}
+
+.subtitle {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: 15px;
+  color: var(--slate);
+  margin-top: 24px;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.6;
+}
+
+/* ---------- In-page section heading ---------- */
+
+.section-heading {
+  text-align: center;
+  margin: 48px 0 32px;
+}
+
+.section-heading h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-variation-settings: "opsz" 144;
+  font-size: clamp(28px, 4vw, 40px);
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+
+.section-heading h2 em {
+  font-style: italic;
+  color: var(--moss-dark);
+}
+
+.section-heading .title-cn {
+  margin-top: 8px;
+  font-size: 16px;
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+  text-align: center;
+  padding: 28px 0 0;
+  border-top: 1px solid rgba(31, 42, 32, 0.1);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--slate);
+}
+
+footer .ornament {
+  color: var(--gold);
+  margin: 0 16px;
+}
+
+/* ---------- Universal entrance animation ----------
+   Every page applies fadeUp to its top-level blocks.
+   The block-specific animation-delay values stay in each
+   page's own <style> block, since they depend on which
+   sections that page actually has. */
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+header { animation: fadeUp 0.7s ease-out backwards; }

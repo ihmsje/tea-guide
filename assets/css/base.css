@@ -1,0 +1,62 @@
+/* =============================================================
+   Base · the page foundation
+   The body, the paper texture, the content column, and the
+   breadcrumb that sits above the page header.
+   ============================================================= */
+
+body {
+  font-family: 'Work Sans', 'Noto Serif SC', sans-serif;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(139, 108, 59, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(85, 107, 63, 0.08) 0%, transparent 40%),
+    var(--cream);
+  color: var(--ink);
+  line-height: 1.55;
+  padding: 48px 24px;
+  min-height: 100vh;
+}
+
+/* Subtle paper-fiber overlay sits above the gradient background but
+   below all content (z-index 1; .container sits at 2). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg,  transparent 0, transparent 2px, rgba(139, 108, 59, 0.015) 2px, rgba(139, 108, 59, 0.015) 3px),
+    repeating-linear-gradient(90deg, transparent 0, transparent 2px, rgba(85, 107, 63, 0.010) 2px, rgba(85, 107, 63, 0.010) 3px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* Breadcrumb — sub-pages declare this to anchor themselves
+   under the hub page. The hub page itself omits it. */
+.breadcrumb {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--slate);
+  margin-bottom: 32px;
+}
+
+.breadcrumb a {
+  color: var(--moss);
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(85, 107, 63, 0.5);
+  padding-bottom: 1px;
+  transition: color 0.2s;
+}
+
+.breadcrumb a:hover { color: var(--moss-dark); }
+
+.breadcrumb .sep {
+  margin: 0 12px;
+  color: var(--gold);
+}

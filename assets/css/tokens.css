@@ -1,0 +1,45 @@
+/* =============================================================
+   Design tokens · 设 计 令 牌
+   The single source of truth for color, fonts, and surface tone
+   used across every page in the Field Guide.
+   ============================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Noto+Serif+SC:wght@400;500;700&family=Work+Sans:wght@300;400;500;600&display=swap');
+
+:root {
+  /* Paper & ink */
+  --cream:        #f4ecd8;
+  --cream-dark:   #ebe0c4;
+  --ink:          #1f2a20;
+  --ink-soft:     #3a4638;
+  --slate:        #6b7a6e;
+  --gold:         #c9a961;
+
+  /* Plant tones (used as accents site-wide) */
+  --moss:         #556b3f;
+  --moss-dark:    #3f5130;
+  --tea:          #8a6d3b;
+  --amber:        #b8803a;
+  --terracotta:   #c4633a;
+  --rust:         #8a3a2a;
+
+  /* Surface effects */
+  --paper-shadow: rgba(61, 48, 28, 0.08);
+
+  /* Six tea family colors — referenced by the processing page,
+     declared globally so any future page (terroir, brewing, ...)
+     can dot in the same swatches without redefining them. */
+  --white-tea:  #d8cfa8;
+  --green-tea:  #6b8a3d;
+  --yellow-tea: #c9a845;
+  --oolong-tea: #3f7360;
+  --black-tea:  #a6502e;
+  --dark-tea:   #4a2f22;
+
+  /* Layout knob — pages can override per-page in their own <style>
+     block to widen or narrow the content column. */
+  --container-max: 1200px;
+}
+
+/* Universal reset */
+* { box-sizing: border-box; margin: 0; padding: 0; }
