@@ -662,14 +662,15 @@
   }
 
   /* Right panel: jar rows (count = relative intact polyphenol content).
-     No tea-name column — rows are aligned in parallel with the left panel.
-     The 多 / Less marks sit on the LEFT, with a dotted vertical connector
-     running between them. */
+     Tea-name column is repeated here so that when the two panels stack on
+     mobile, each row is still labelled. The 多 / Less marks sit on the
+     RIGHT, mirroring the per-row labels on the left panel, with a dotted
+     vertical connector running between them. */
   .compound-panel-body .jar-rows {
     display: grid;
-    grid-template-columns: 40px 1fr;
+    grid-template-columns: auto 1fr 40px;
     row-gap: 14px;
-    column-gap: 14px;
+    column-gap: 10px;
     align-items: center;
     position: relative;
   }
@@ -726,12 +727,12 @@
     letter-spacing: 0.06em;
     margin-top: 1px;
   }
-  /* Vertical dotted connector between 多 and 少, on the LEFT side
+  /* Vertical dotted connector between 多 and 少, on the RIGHT side
      (running through the center of the 40px mark column). */
   .compound-panel-body .jar-rows::after {
     content: '';
     position: absolute;
-    left: 20px;
+    right: 20px;
     top: 28px;
     bottom: 28px;
     width: 0;
@@ -1103,28 +1104,34 @@
               <div class="poly-panel-title">Intact polyphenols <span class="cn">茶多酚的含量</span></div>
               <div class="jar-rows">
                 <div class="jar-row">
-                  <div class="jar-mark"><span class="jar-mark-en">More</span><span class="jar-mark-cn">多</span></div>
+                  <div class="poly-tea"><span class="poly-tea-en">Green</span><span class="poly-tea-cn">绿茶</span></div>
                   <div class="jars"><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span></div>
+                  <div class="jar-mark"><span class="jar-mark-en">More</span><span class="jar-mark-cn">多</span></div>
                 </div>
                 <div class="jar-row">
-                  <span></span>
+                  <div class="poly-tea"><span class="poly-tea-en">White</span><span class="poly-tea-cn">白茶</span></div>
                   <div class="jars"><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span></div>
+                  <span></span>
                 </div>
                 <div class="jar-row">
-                  <span></span>
+                  <div class="poly-tea"><span class="poly-tea-en">Yellow</span><span class="poly-tea-cn">黄茶</span></div>
                   <div class="jars"><span class="jar"></span><span class="jar"></span><span class="jar"></span><span class="jar"></span></div>
+                  <span></span>
                 </div>
                 <div class="jar-row">
-                  <span></span>
+                  <div class="poly-tea"><span class="poly-tea-en">Oolong</span><span class="poly-tea-cn">乌龙茶</span></div>
                   <div class="jars"><span class="jar"></span><span class="jar"></span><span class="jar"></span></div>
-                </div>
-                <div class="jar-row">
                   <span></span>
-                  <div class="jars"><span class="jar"></span><span class="jar"></span></div>
                 </div>
                 <div class="jar-row">
-                  <div class="jar-mark"><span class="jar-mark-en">Less</span><span class="jar-mark-cn">少</span></div>
+                  <div class="poly-tea"><span class="poly-tea-en">Black</span><span class="poly-tea-cn">红茶</span></div>
+                  <div class="jars"><span class="jar"></span><span class="jar"></span></div>
+                  <span></span>
+                </div>
+                <div class="jar-row">
+                  <div class="poly-tea"><span class="poly-tea-en">Dark</span><span class="poly-tea-cn">黑茶</span></div>
                   <div class="jars"><span class="jar"></span></div>
+                  <div class="jar-mark"><span class="jar-mark-en">Less</span><span class="jar-mark-cn">少</span></div>
                 </div>
               </div>
             </div>
@@ -1194,7 +1201,7 @@
         </ul>
 
         <div class="catechins-chart">
-          <div class="viz-caption">The four catechins, as a share of total tea polyphenols · 占茶多酚总量</div>
+          <div class="viz-caption">The four main types of catechins · 儿茶素四大类</div>
           <div class="cc-tier">
             <div>
               <div class="cc-label">Ester-type <span class="cn">酯型</span></div>
